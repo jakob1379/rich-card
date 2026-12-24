@@ -125,7 +125,7 @@
             yamlfix = {
               enable = true;
               package = pkgs.yamlfix;
-              entry = pkgs.lib.getExe pkgs.yamlfix;
+              entry = "${pkgs.coreutils}/bin/env YAMLFIX_LINE_LENGTH=120 ${pkgs.lib.getExe pkgs.yamlfix}";
               types = [ "yaml" ];
             };
 
