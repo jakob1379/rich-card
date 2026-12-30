@@ -42,6 +42,21 @@
             prettier --write --prose-wrap always README.md
           '';
         };
+      commitizen = pkgs:
+        # nixpkgs pairs commitizen 4.19.4 with deprecated 3 and a pytest-regressions that renames snapshots.
+        if pkgs.commitizen.version == "4.19.4" then
+          pkgs.commitizen.overridePythonAttrs
+            (old: {
+              pythonRelaxDeps = [ "deprecated" ];
+              preCheck = old.preCheck + ''
+                ln -s test_breaking_change_content_v1_beta_feat_users___email_pattern_corrected_n_nBREAKING_CHANGE__migrate_by_renaming_user_to_users_n_nfooter_content_.md \
+                  tests/commands/test_changelog_command/test_breaking_change_content_v1_beta_commit_message0_.md
+                ln -s test_breaking_change_content_v1_beta_feat_users___email_pattern_corrected_n_nbody_content_n_nBREAKING_CHANGE__migrate_by_renaming_user_to_users_.md \
+                  tests/commands/test_changelog_command/test_breaking_change_content_v1_beta_commit_message1_.md
+              '';
+            })
+        else
+          pkgs.lib.warn "commitizen changed upstream: remove the patch in flake.nix" pkgs.commitizen;
       hookConfig = pkgs:
         let
           docsHook = updateGeneratedDocs pkgs;
@@ -225,7 +240,10 @@
               files = "^uv\\.lock$";
             };
 
-            commitizen.enable = true;
+            commitizen = {
+              enable = true;
+              package = commitizen pkgs;
+            };
 
             update-generated-docs = {
               enable = true;
